@@ -45,6 +45,7 @@ Ahol:
 
 - `mode`: `"sandbox"` a tesztkörnyezethez, `"production"` az éles környezethez.
 - `client`: Egy tömb a `id` (kliens azonosító) és a `secret` (kliens titkos kulcs) adatokkal. Ezeket az Ügyfélkapun kell regisztrálnod a kliensprogramodhoz.
+- `timeout`, `connectTimeout` (nem kötelező): hány másodpercig várhat egy kérés a NAV válaszára (alapból 30), és a kapcsolódásra (alapból 10). Ennyi után a kérés hibával (`Curl error`) leáll, és nem akad meg, ha a NAV nem válaszol.
 
 ### Felhasználó aktiválása
 

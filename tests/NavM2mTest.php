@@ -33,6 +33,30 @@ class NavM2mTest extends TestCase
     }
 
     #[Test]
+    public function requestsTimeOutSoASlowNavDoesNotHangTheCaller(): void
+    {
+        $method = new \ReflectionMethod(NavM2m::class, 'withTimeouts');
+
+        $options = $method->invoke(self::$navM2m, [CURLOPT_URL => 'https://example.test']);
+
+        $this->assertSame(30, $options[CURLOPT_TIMEOUT]);
+        $this->assertSame(10, $options[CURLOPT_CONNECTTIMEOUT]);
+        $this->assertSame('https://example.test', $options[CURLOPT_URL]);
+    }
+
+    #[Test]
+    public function timeoutsCanBeSet(): void
+    {
+        $navM2m = new NavM2m('sandbox', self::$client, timeout: 15, connectTimeout: 5);
+        $method = new \ReflectionMethod(NavM2m::class, 'withTimeouts');
+
+        $options = $method->invoke($navM2m, []);
+
+        $this->assertSame(15, $options[CURLOPT_TIMEOUT]);
+        $this->assertSame(5, $options[CURLOPT_CONNECTTIMEOUT]);
+    }
+
+    #[Test]
     public function getInactiveUserReturnsCorrectData(): void
     {
         $temporaryUserApiKey = 'testuser-testpass-signingkey-nonce123';

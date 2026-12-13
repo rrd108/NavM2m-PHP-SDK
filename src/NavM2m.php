@@ -35,7 +35,9 @@ class NavM2m
         string $mode = 'sandbox',
         array $client,
         bool $logger = false,
-        callable $loggerCallback = null
+        callable $loggerCallback = null,
+        private int $timeout = 30,
+        private int $connectTimeout = 10,
     ) {
         if (!$client['id'] || !$client['secret']) {
             throw new \Exception("Client ID, client secret, username and password are required");
@@ -107,7 +109,7 @@ class NavM2m
     private function executeCurl(array $options): array
     {
         $ch = curl_init();
-        curl_setopt_array($ch, $options);
+        curl_setopt_array($ch, $this->withTimeouts($options));
         $response = curl_exec($ch);
 
         if (curl_errno($ch)) {
@@ -122,6 +124,17 @@ class NavM2m
         }
 
         return json_decode($response, true);
+    }
+
+    /**
+     * Seconds a request may take, and its connection; NAV sometimes hangs, and curl would wait forever.
+     */
+    protected function withTimeouts(array $options): array
+    {
+        return $options + [
+            CURLOPT_TIMEOUT => $this->timeout,
+            CURLOPT_CONNECTTIMEOUT => $this->connectTimeout,
+        ];
     }
 
     protected function sendRequest(string $type, string $endpoint, array $data, string $messageId, string $accessToken = null, string $correlationId = null): array
