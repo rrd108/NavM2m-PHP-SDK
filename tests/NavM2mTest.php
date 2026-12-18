@@ -288,7 +288,6 @@ class NavM2mTest extends TestCase
 
         // Use ReflectionMethod to access protected method
         $reflection = new \ReflectionMethod(NavM2m::class, 'generateSignature');
-        $reflection->setAccessible(true);
 
         $result = $reflection->invoke($navM2mMock, $messageId, $data, $signatureKey);
         $this->assertEquals($expectedHash, $result);

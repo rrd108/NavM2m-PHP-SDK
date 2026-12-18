@@ -32,10 +32,10 @@ class NavM2m
     private $loggerCallback = null;
 
     public function __construct(
-        string $mode = 'sandbox',
+        string $mode,
         array $client,
         bool $logger = false,
-        callable $loggerCallback = null,
+        ?callable $loggerCallback = null,
         private int $timeout = 30,
         private int $connectTimeout = 10,
     ) {
@@ -117,7 +117,6 @@ class NavM2m
         }
 
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
 
         if ($httpCode !== 200) {
             throw new \Exception("HTTP error: {$httpCode} Response: {$response}");
@@ -137,7 +136,7 @@ class NavM2m
         ];
     }
 
-    protected function sendRequest(string $type, string $endpoint, array $data, string $messageId, string $accessToken = null, string $correlationId = null): array
+    protected function sendRequest(string $type, string $endpoint, array $data, string $messageId, ?string $accessToken = null, ?string $correlationId = null): array
     {
         if ($type != 'POST' && $type != 'PATCH') {
             throw new \Exception("Invalid request type: " . $type);
@@ -182,7 +181,7 @@ class NavM2m
         return $result;
     }
 
-    protected function get(string $endpoint, string $messageId, string $accessToken = null, string $correlationId = null): array
+    protected function get(string $endpoint, string $messageId, ?string $accessToken = null, ?string $correlationId = null): array
     {
         $this->log('  NavM2m:get Sending GET request to ' . $endpoint);
 
@@ -370,7 +369,7 @@ class NavM2m
      *     resultMessage: string,
      * }
      */
-    public function createDocument(string $fileId, string $signatureKey, string $accessToken, string $correlationId = null): array
+    public function createDocument(string $fileId, string $signatureKey, string $accessToken, ?string $correlationId = null): array
     {
         $this->log('NavM2m:createDocument Creating document for ' . $fileId);
         $endpoint = $this->API_URL . $this->endpoints['createDocument'];
@@ -424,7 +423,7 @@ class NavM2m
      *     resultMessage?: string,
      * }
      */
-    public function updateDocument(string $fileId, string $signatureKey, string $accessToken, string $correlationId = null): array
+    public function updateDocument(string $fileId, string $signatureKey, string $accessToken, ?string $correlationId = null): array
     {
         $this->log('NavM2m:updateDocument Updating document for ' . $fileId);
         $endpoint = $this->API_URL . $this->endpoints['updateDocument'];
@@ -467,7 +466,7 @@ class NavM2m
      *     resultMessage?: string
      * }
      */
-    public function getDocument(string $fileId, string $accessToken, string $correlationId = null): array
+    public function getDocument(string $fileId, string $accessToken, ?string $correlationId = null): array
     {
         $this->log('NavM2m:getDocument Getting document for ' . $fileId);
         $endpoint = $this->API_URL . $this->endpoints['getDocument'] . '/' . $fileId;
